@@ -1,33 +1,40 @@
 import { defineConfig } from '@playwright/test';
 
+if (!process.env.E2E_ORIGIN) throw new Error('Usar `npm run e2e` desde la raíz: levanta y limpia el stack aislado.');
+
 export default defineConfig({
   testDir: './tests',
   forbidOnly: true,
   retries: 0,
-  workers: 1,
-  fullyParallel: false,
-  timeout: 30_000,
+  // Los casos usan identidades propias y corren en paralelo; los que reinician servicios van después, de a uno.
+  fullyParallel: true,
+  workers: 3,
+  timeout: 60_000,
   expect: { timeout: 10_000 },
-  outputDir: '/artifacts/test-results',
-  reporter: [
-    ['./harness/safe-reporter.ts'],
-    ['html', { outputFolder: '/artifacts/playwright-report', open: 'never' }],
-    ['junit', { outputFile: '/artifacts/junit.xml' }],
-  ],
+  reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'http://localhost',
+    baseURL: process.env.E2E_ORIGIN,
     browserName: 'chromium',
+    // Solo para entornos con un Chromium ya provisto (contenedores de agentes); si falta, usa el de Playwright.
+    launchOptions: { executablePath: process.env.CHROMIUM_PATH },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: 'off',
   },
   projects: [
-    { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
-    // Swagger UI is a developer tool (ADR 0003), not the SPA's 375 px contract: its smoke runs only at desktop 1280.
+    { name: 'desktop', grepInvert: /@restart/, use: { viewport: { width: 1280, height: 800 } } },
     {
       name: 'mobile',
+      grepInvert: /@restart/,
       testIgnore: /swagger\.spec\.ts$/,
       use: { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true },
+    },
+    {
+      name: 'restart',
+      grep: /@restart/,
+      workers: 1,
+      fullyParallel: false,
+      dependencies: ['desktop', 'mobile'],
+      use: { viewport: { width: 1280, height: 800 } },
     },
   ],
 });

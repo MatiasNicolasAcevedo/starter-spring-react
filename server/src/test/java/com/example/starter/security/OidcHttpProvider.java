@@ -129,7 +129,7 @@ public final class OidcHttpProvider implements AutoCloseable {
         require("GET".equals(exchange.getRequestMethod()));
         var query = OidcHttpBrowser.parameters(exchange.getRequestURI().getRawQuery());
         require("code".equals(query.get("response_type")));
-        require("starter-test".equals(query.get("client_id")));
+        require("app-test".equals(query.get("client_id")));
         require(OidcHttpBrowser.CALLBACK.equals(query.get("redirect_uri")));
         require(query.containsKey("state") && query.containsKey("nonce"));
         String code = UUID.randomUUID().toString();
@@ -149,7 +149,7 @@ public final class OidcHttpProvider implements AutoCloseable {
         require("POST".equals(exchange.getRequestMethod()));
         require(("Basic "
                         + Base64.getEncoder()
-                                .encodeToString("starter-test:fictitious-test-only".getBytes(StandardCharsets.UTF_8)))
+                                .encodeToString("app-test:fictitious-test-only".getBytes(StandardCharsets.UTF_8)))
                 .equals(exchange.getRequestHeaders().getFirst("Authorization")));
         var form = OidcHttpBrowser.parameters(
                 new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
@@ -162,7 +162,7 @@ public final class OidcHttpProvider implements AutoCloseable {
         }
         var claims = new JWTClaimsSet.Builder()
                 .issuer(grant.variant() == Variant.ISSUER_WRONG ? "https://wrong-issuer.example" : issuer())
-                .audience(grant.variant() == Variant.AUDIENCE_WRONG ? "another-client" : "starter-test")
+                .audience(grant.variant() == Variant.AUDIENCE_WRONG ? "another-client" : "app-test")
                 .subject(grant.subject())
                 .issueTime(Date.from(Instant.now().minusSeconds(600)))
                 .expirationTime(Date.from(Instant.now().plusSeconds(grant.variant() == Variant.EXPIRED ? -300 : 300)))

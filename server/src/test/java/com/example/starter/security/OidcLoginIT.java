@@ -42,7 +42,7 @@ class OidcLoginIT {
 
     @DynamicPropertySource
     static void providerProperties(DynamicPropertyRegistry registry) {
-        registry.add("starter.oidc.local-issuer", OidcLoginIT::issuer);
+        registry.add("app.oidc.local-issuer", OidcLoginIT::issuer);
     }
 
     private static String issuer() {

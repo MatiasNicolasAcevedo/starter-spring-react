@@ -54,7 +54,7 @@ public final class OidcHttpBrowser {
         URI authorization = URI.create(response.headers().firstValue("Location").orElseThrow());
         var query = parameters(authorization.getRawQuery());
         assertThat(query.get("redirect_uri")).isEqualTo(CALLBACK);
-        assertThat(query.get("client_id")).isEqualTo("starter-test");
+        assertThat(query.get("client_id")).isEqualTo("app-test");
         assertThat(query.get("scope").split(" ")).contains("openid", "profile", "email");
         assertThat(query.containsKey("state") && !query.get("state").isBlank()).isTrue();
         assertThat(query.containsKey("nonce") && !query.get("nonce").isBlank()).isTrue();

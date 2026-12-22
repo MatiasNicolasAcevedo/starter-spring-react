@@ -1,18 +1,15 @@
-# ADR NNNN · Título de la decisión
+# ADR NNNN · Título
 
-<!-- Copiar a docs/adr/NNNN-slug.md. Solo para decisiones duraderas con alternativas y consecuencias. -->
-
-- **Estado:** propuesta / aceptada / reemplazada por NNNN · fecha · tarea.
-- **Contexto de producto:** sección o IDs de PROJECT_CONTEXT afectados.
+**Estado:** propuesta, aceptada o reemplazada por NNNN. Fecha.
 
 ## Contexto
-Problema, restricciones y hechos comprobados (versiones, pruebas, fuentes).
+Problema, restricciones y hechos comprobados.
 
 ## Decisión
-Qué se decide, de forma verificable.
+Qué se hace.
 
-## Alternativas consideradas
-Opciones y motivo de descarte.
+## Alternativas
+Opciones reales y por qué no.
 
 ## Consecuencias
-Efectos positivos y negativos, tareas derivadas, cómo revertir.
+Qué mejora, qué empeora y cómo revertirlo.

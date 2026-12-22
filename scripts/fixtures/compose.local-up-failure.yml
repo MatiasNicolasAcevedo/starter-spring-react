@@ -1,3 +1,0 @@
-services:
-  server:
-    entrypoint: ["sh", "-c", "exit 42"]

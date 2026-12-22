@@ -1,0 +1,16 @@
+# Perfil `local`: backend en el IDE o con ./mvnw spring-boot:run contra `docker compose up -d db oidc`.
+# Proveedor de identidad y credenciales ficticios. OidcConfiguration rechaza este perfil con un origen que no sea
+# HTTP loopback, así que nunca puede quedar publicado. compose.yaml y las variables de entorno pisan estos valores.
+APP_PUBLIC_URL: http://localhost:5173
+server:
+  port: ${PORT:8081}
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:55432/app
+    username: app
+    password: app-dev-only
+app:
+  oidc:
+    local-issuer: http://localhost:8090/default
+    local-client-id: local-app
+    local-client-secret: local-only

@@ -1,4 +1,0 @@
-services:
-  server:
-    build:
-      dockerfile: Dockerfile.intentionally-absent-T-001

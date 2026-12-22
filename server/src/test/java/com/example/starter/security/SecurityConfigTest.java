@@ -95,7 +95,11 @@ class SecurityConfigTest {
 
     @Test
     void formLoginAndHttpBasicAreDisabled() throws Exception {
-        mockMvc.perform(get("/login")).andExpect(status().isUnauthorized());
+        // /login belongs to the SPA router: Spring neither generates a form nor accepts credentials there.
+        var login = mockMvc.perform(get("/login")).andReturn().getResponse();
+        assertThat(login.getContentAsString()).doesNotContain("<form", "password");
+        mockMvc.perform(post("/login").param("username", "demo").param("password", "demo"))
+                .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/v1/reference-resources").header("Authorization", "Basic dXNlcjpwYXNz"))
                 .andExpect(status().isUnauthorized());
     }
@@ -146,8 +150,10 @@ class SecurityConfigTest {
 
     @Test
     void authorizationUsesFixedCallbackAndDoesNotCreateLocalIdentity() throws Exception {
+        mockMvc.perform(get("/oauth2/authorization/google").header("Host", "attacker.example"))
+                .andExpect(status().isBadRequest())
+                .andExpect(header().doesNotExist("Location"));
         var result = mockMvc.perform(get("/oauth2/authorization/google")
-                        .header("Host", "attacker.example")
                         .header("Forwarded", "host=attacker.example;proto=http")
                         .header("X-Forwarded-Host", "attacker.example")
                         .header("X-Forwarded-Proto", "https")

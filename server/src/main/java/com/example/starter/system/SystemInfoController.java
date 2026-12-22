@@ -15,7 +15,7 @@ class SystemInfoController {
 
     private final SystemInfoResponse info;
 
-    SystemInfoController(@Value("${starter.name}") String name, @Value("${starter.version}") String version) {
+    SystemInfoController(@Value("${app.name}") String name, @Value("${app.version}") String version) {
         this.info = new SystemInfoResponse(name, version);
     }
 

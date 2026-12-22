@@ -18,15 +18,8 @@ final class PublicOriginFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getServletPath();
-        return !(path.equals("/api/v1/auth")
-                || path.startsWith("/api/v1/auth/")
-                || path.equals("/oauth2")
-                || path.startsWith("/oauth2/")
-                || path.equals("/login/oauth2/code")
-                || path.startsWith("/login/oauth2/code/")
-                || path.equals("/logout")
-                || path.startsWith("/logout/"));
+        // Health checks arrive with internal hosts and the static SPA has no session effects.
+        return !SpaRoutes.RESERVED.matches(request) || SpaRoutes.ACTUATOR.matches(request);
     }
 
     @Override

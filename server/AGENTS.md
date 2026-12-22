@@ -1,41 +1,21 @@
-# AGENTS.md · server/
+# AGENTS · server
 
-Reglas del backend; complementan el AGENTS.md raíz. Detalle de diseño en docs/ARCHITECTURE.md.
+Java 21, Spring Boot 4, Maven Wrapper, PostgreSQL 18 y Flyway. Con JDK 21 y Docker abierto, desde `server/`:
 
-## Stack y comandos
-Java 21 (Temurin en contenedores) · Spring Boot 4.1.1 · Maven Wrapper (Maven 3.10.0) · PostgreSQL 18.6 · Flyway.
-Versiones efectivas: pom.xml y docs/SETUP.md (deben concordar).
-Gate backend: `bash scripts/verify.sh --server` desde la raíz (runner server-tests de Compose).
-Leer este archivo explícitamente cuando la tarea toque server; no presumir carga automática por Junie.
-Iteración en el IDE/host desde server/ (Git Bash/JDK21): `./mvnw spotless:apply` y `./mvnw clean verify` con Docker Desktop abierto. Test dirigido y motivo ya definidos por frontera en la tarea.
-`./mvnw test` solo corre unitarios/slices: no demuestra la integración (`*IT` corre en `verify` con Failsafe).
+- `./mvnw spotless:apply` formatea. `./mvnw test` corre unitarias y slices en segundos.
+- `./mvnw verify -Dit.test=ReferenceItemIT -Djacoco.skip=true` corre una sola integración. `./mvnw verify` corre todo.
 
 ## Estructura
-Paquetes por feature bajo `com.example.starter`: `<feature>/` con controller, DTOs, servicio/caso de uso y persistencia.
-Separar en subpaquetes `web/`, `application/`, `persistence/` (y `domain/` si hay invariantes) cuando la feature crezca.
-`identity/` identidad local OIDC; `security/` configuración de seguridad; `shared/error/` errores transversales.
-No acceder a repositorios de otra feature como atajo; exponer un servicio/API interna y evitar ciclos.
-`ServerApplication` queda en el paquete raíz para el escaneo de componentes.
 
-## Reglas
-Controller fino: valida entrada HTTP y delega; sin transacciones ni reglas de negocio.
-Servicio/caso de uso: reglas, autorización contextual (propiedad del recurso) y límite transaccional.
-DTOs `record` separados de entidades; nunca devolver entidades JPA por HTTP. Bean Validation en la entrada.
-Errores como ProblemDetail (`application/problem+json`); 401 sin sesión, 403 sin permiso o CSRF; sin stack traces.
-Recursos ajenos: denegar sin revelar existencia; derivar permisos del contexto nuevo.
-Inyección por constructor; sin `XService`/`XServiceImpl` sin necesidad; sin `@Data` en entidades relacionadas.
-Cantidades y decimales según el dominio nuevo; instantes `Instant` en UTC (`TIMESTAMPTZ`).
-Reglas temporales con `Clock` inyectado. Identificadores UUID v7 generados por la aplicación.
-Esquema solo por Flyway (`src/main/resources/db/migration/V<n>__<slug>.sql`), Hibernate `validate`, `open-in-view=false`.
-Migraciones aplicadas son inmutables; un cambio posterior es una migración nueva. Sin migraciones destructivas sin autorización.
-Constraints de DB respaldan unicidad e integridad; concurrencia con estrategia probada según la spec del recurso.
-Actuator: solo health público. Logs sin tokens, correos ni datos sensibles.
+Un paquete por feature con `web/`, `application/` y `persistence/`. [reference](src/main/java/com/example/starter/reference) es el ejemplo a copiar: controller fino, servicio transaccional, DTOs `record`, consultas por dueño y sus pruebas. Una feature no usa el repositorio de otra: le pide a su servicio.
 
-## Pruebas
-Unitarios/slices: `*Test` (Surefire). Integración con PostgreSQL real: `*IT` (Failsafe) importando `TestcontainersConfiguration`.
-Imagen PostgreSQL de pruebas = la de docker-compose.yml (`postgres:18.6`); docs-check verifica que coincidan.
-`@SpringBootTest` + MockMvc para flujo completo; datos de cada test aislados y ficticios.
-Slices de seguridad: `@WebMvcTest` + `@Import(SecurityConfig.class)`; `oidcLogin()` prueba permisos, no el protocolo OIDC.
-Los runners fijan `-Duser.timezone=UTC` (ver trampa TR-01 en docs/SETUP.md).
-Formato: Spotless + palantir-java-format; `spotless:check` corre en `verify`.
-Cobertura JaCoCo (unit + IT combinados): umbrales efectivos y su evolución en docs/TESTING.md.
+## Reglas que no se ven en el código
+
+- El dueño sale de `LocalOidcUser.identity().id()`, nunca del body, un parámetro o un claim. Recurso ajeno e inexistente responden el mismo 404.
+- `SecurityConfig` deniega todo por defecto. Cada endpoint nuevo se abre ahí con método y ruta exactos.
+- `SpaRoutes` lista los prefijos del servidor; el resto del origen es de React. Un prefijo nuevo del servidor se agrega también en `client/vite.config.ts`.
+- Errores como ProblemDetail en español, sin detalles internos. 401 sin sesión, 403 sin permiso o CSRF, 400 con `errors[{field,message}]`.
+- `Clock` inyectado, instantes en UTC, UUID v7. La base respalda unicidad e integridad con constraints.
+- Esquema solo por Flyway en `db/migration/V<n>__<slug>.sql`; Hibernate valida.
+- Slices de seguridad: `@WebMvcTest` con `@Import(SecurityConfig.class)`. `oidcLogin()` prueba permisos, no el protocolo; eso lo cubre `OidcLoginIT`.
+- La imagen PostgreSQL de las pruebas es la de `compose.yaml`.

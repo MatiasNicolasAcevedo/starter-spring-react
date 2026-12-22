@@ -22,14 +22,16 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /** T1-03: el endpoint de referencia es público solo para GET; el resto de {@code /api/**} sigue exigiendo sesión. */
 @ActiveProfiles("test")
-@WebMvcTest({SystemInfoController.class, AuthController.class})
+@WebMvcTest(
+        controllers = {SystemInfoController.class, AuthController.class},
+        properties = "APP_PUBLIC_URL=http://localhost")
 @Import(SecurityConfig.class)
 class SystemInfoControllerTest {
 
     @MockitoBean
     private IdentityService identityService;
 
-    @Value("${starter.name}")
+    @Value("${app.name}")
     private String applicationName;
 
     @Autowired

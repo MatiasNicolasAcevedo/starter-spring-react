@@ -1,6 +1,5 @@
-# Starter · ignores comunes del monorepo.
+# Ignores comunes del monorepo.
 # Cada subproyecto conserva además su propio .gitignore (server/, client/).
-# El kit personal plantilla/ se excluye localmente en .git/info/exclude; no se lista aquí.
 
 # Configuración real y secretos: solo se versionan los *.example
 .env
@@ -11,8 +10,10 @@
 *.p12
 *.jks
 
-# Runtime de orquestación y logs locales
+# Borradores de trabajo, kit personal y logs locales
+plantilla/
 .orchestrator/
+.claude/settings.local.json
 *.log
 
 # Reportes y artefactos de pruebas
