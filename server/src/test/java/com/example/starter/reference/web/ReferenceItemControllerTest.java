@@ -26,7 +26,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @ActiveProfiles("test")
-@WebMvcTest(ReferenceItemController.class)
+@WebMvcTest(value = ReferenceItemController.class, properties = "APP_PUBLIC_URL=http://localhost")
 @Import(SecurityConfig.class)
 class ReferenceItemControllerTest {
     private static final String PATH = "/api/v1/reference-items";
@@ -58,14 +58,8 @@ class ReferenceItemControllerTest {
         var now = Instant.parse("2026-10-18T12:00:00Z");
         var view = new ReferenceItemView(ID, "Título", "", now, now);
         when(service.create(eq(OWNER), any())).thenReturn(view);
-        var cookie = mvc.perform(get("/api/v1/auth/csrf").with(request -> {
-                    request.setServerName("127.0.0.1");
-                    request.setServerPort(5173);
-                    return request;
-                }))
-                .andReturn()
-                .getResponse()
-                .getCookie("XSRF-TOKEN");
+        var cookie =
+                mvc.perform(get("/api/v1/auth/csrf")).andReturn().getResponse().getCookie("XSRF-TOKEN");
         assertThat(cookie).isNotNull();
         mvc.perform(post(PATH)
                         .with(oidcLogin().oidcUser(user()))
@@ -82,14 +76,8 @@ class ReferenceItemControllerTest {
 
     @Test
     void sortedFieldErrorsAndStrictFeatureBodyRejectWithoutCallingService() throws Exception {
-        var cookie = mvc.perform(get("/api/v1/auth/csrf").with(request -> {
-                    request.setServerName("127.0.0.1");
-                    request.setServerPort(5173);
-                    return request;
-                }))
-                .andReturn()
-                .getResponse()
-                .getCookie("XSRF-TOKEN");
+        var cookie =
+                mvc.perform(get("/api/v1/auth/csrf")).andReturn().getResponse().getCookie("XSRF-TOKEN");
         mvc.perform(post(PATH)
                         .with(oidcLogin().oidcUser(user()))
                         .cookie(cookie)

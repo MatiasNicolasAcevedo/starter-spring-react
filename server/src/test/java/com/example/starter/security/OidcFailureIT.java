@@ -40,7 +40,7 @@ class OidcFailureIT {
 
     @DynamicPropertySource
     static void providerProperties(DynamicPropertyRegistry registry) {
-        registry.add("starter.oidc.local-issuer", PROVIDER::issuer);
+        registry.add("app.oidc.local-issuer", PROVIDER::issuer);
     }
 
     @AfterAll

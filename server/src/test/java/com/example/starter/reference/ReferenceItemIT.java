@@ -38,7 +38,7 @@ class ReferenceItemIT {
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        registry.add("starter.oidc.local-issuer", PROVIDER::issuer);
+        registry.add("app.oidc.local-issuer", PROVIDER::issuer);
     }
 
     @AfterAll

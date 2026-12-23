@@ -2,9 +2,12 @@ package com.example.starter.security;
 
 import java.net.URI;
 import java.util.Locale;
+import java.util.Set;
 
 /** Validated public origin. Never reconstructed from an untrusted request header. */
 public record PublicOrigin(URI uri) {
+    private static final Set<String> LOOPBACK = Set.of("localhost", "127.0.0.1", "[::1]");
+
     public PublicOrigin {
         if (uri == null
                 || !uri.isAbsolute()
@@ -20,9 +23,7 @@ public record PublicOrigin(URI uri) {
             throw invalid();
         }
         String scheme = uri.getScheme().toLowerCase(Locale.ROOT);
-        String host = uri.getHost().toLowerCase(Locale.ROOT);
-        boolean loopback = host.equals("localhost") || host.equals("127.0.0.1") || host.equals("[::1]");
-        if (!scheme.equals("https") && !(scheme.equals("http") && loopback)) {
+        if (!scheme.equals("https") && !(scheme.equals("http") && isLoopback(uri))) {
             throw invalid();
         }
     }
@@ -40,6 +41,10 @@ public record PublicOrigin(URI uri) {
         return "https".equalsIgnoreCase(uri.getScheme());
     }
 
+    public boolean loopback() {
+        return isLoopback(uri);
+    }
+
     public String callback() {
         return uri.toASCIIString() + "/login/oauth2/code/google";
     }
@@ -47,6 +52,10 @@ public record PublicOrigin(URI uri) {
     public boolean matches(String scheme, String host, int port) {
         int publicPort = uri.getPort() == -1 ? (secure() ? 443 : 80) : uri.getPort();
         return uri.getScheme().equalsIgnoreCase(scheme) && uri.getHost().equalsIgnoreCase(host) && publicPort == port;
+    }
+
+    private static boolean isLoopback(URI uri) {
+        return LOOPBACK.contains(uri.getHost().toLowerCase(Locale.ROOT));
     }
 
     private static IllegalArgumentException invalid() {

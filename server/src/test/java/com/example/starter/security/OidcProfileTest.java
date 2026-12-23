@@ -25,7 +25,7 @@ class OidcProfileTest {
         runner.withPropertyValues(
                         "GOOGLE_CLIENT_ID=fictitious-id",
                         "GOOGLE_CLIENT_SECRET=fictitious-secret",
-                        "starter.oidc.local-issuer=http://attacker.example/default",
+                        "app.oidc.local-issuer=http://attacker.example/default",
                         "spring.security.oauth2.client.provider.google.issuer-uri=http://attacker.example")
                 .run(context -> {
                     assertThat(context).hasNotFailed();
@@ -61,7 +61,7 @@ class OidcProfileTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"test", "e2e"})
+    @ValueSource(strings = {"test", "local"})
     void localProfilesRequireExplicitLocalSettingsAndUseSameRegistrationId(String profile) {
         local(runner.withPropertyValues("spring.profiles.active=" + profile))
                 .withInitializer(context -> context.getEnvironment().setActiveProfiles(profile))
@@ -78,12 +78,12 @@ class OidcProfileTest {
                 .run(context -> {
                     assertThat(context).hasFailed();
                     assertThat(context.getStartupFailure())
-                            .hasRootCauseMessage("Missing required OIDC configuration: starter.oidc.local-issuer");
+                            .hasRootCauseMessage("Missing required OIDC configuration: app.oidc.local-issuer");
                 });
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"test", "e2e"})
+    @ValueSource(strings = {"test", "local"})
     void mixedRealAndLocalProfilesFailBeforeARegistrationIsCreated(String profile) {
         local(runner)
                 .withPropertyValues("GOOGLE_CLIENT_ID=fictitious-id", "GOOGLE_CLIENT_SECRET=fictitious-secret")
@@ -91,7 +91,19 @@ class OidcProfileTest {
                 .run(context -> {
                     assertThat(context).hasFailed();
                     assertThat(context.getStartupFailure())
-                            .hasRootCauseMessage("Choose google or test/e2e OIDC profiles exclusively");
+                            .hasRootCauseMessage("Choose google or test/local OIDC profiles exclusively");
+                });
+    }
+
+    @Test
+    void localProviderNeverStartsBehindAPublishedOrigin() {
+        local(runner)
+                .withPropertyValues("APP_PUBLIC_URL=https://demo.example")
+                .withInitializer(context -> context.getEnvironment().setActiveProfiles("local"))
+                .run(context -> {
+                    assertThat(context).hasFailed();
+                    assertThat(context.getStartupFailure())
+                            .hasRootCauseMessage("The local OIDC profile requires an HTTP loopback APP_PUBLIC_URL");
                 });
     }
 
@@ -171,8 +183,8 @@ class OidcProfileTest {
 
     private ApplicationContextRunner local(ApplicationContextRunner context) {
         return context.withPropertyValues(
-                "starter.oidc.local-issuer=http://host.docker.internal:8090/default",
-                "starter.oidc.local-client-id=starter-test",
-                "starter.oidc.local-client-secret=fictitious-test-only");
+                "app.oidc.local-issuer=http://host.docker.internal:8090/default",
+                "app.oidc.local-client-id=app-test",
+                "app.oidc.local-client-secret=fictitious-test-only");
     }
 }

@@ -1,27 +1,22 @@
 package com.example.starter.security;
 
-import java.util.Locale;
-import java.util.Set;
-
 /**
  * ADR 0003: the OpenAPI document and Swagger UI are opt-in and only for local development on an HTTP loopback public
  * origin. One switch governs springdoc (application.yaml) and the GET-only permission (SecurityConfig).
  */
 record ApiDocsAccess(boolean enabled) {
-    static final String PROPERTY = "starter.api-docs.enabled";
+    static final String PROPERTY = "app.api-docs.enabled";
 
     /** Exact springdoc routes the UI needs (confirmed over HTTP in base heredada); opened for GET only. */
     static final String[] PATHS = {
         "/api/docs/openapi", "/api/docs/openapi/swagger-config", "/api/docs/swagger-ui.html", "/api/docs/swagger-ui/**"
     };
 
-    private static final Set<String> LOOPBACK = Set.of("localhost", "127.0.0.1", "[::1]");
-
     static ApiDocsAccess from(String value, PublicOrigin origin) {
         boolean enabled = switchValue(value);
-        if (enabled && !httpLoopback(origin)) {
+        if (enabled && (origin.secure() || !origin.loopback())) {
             // Fixed message: never echo the configured origin.
-            throw new IllegalStateException("STARTER_API_DOCS_ENABLED requires an HTTP loopback APP_PUBLIC_URL");
+            throw new IllegalStateException("APP_API_DOCS_ENABLED requires an HTTP loopback APP_PUBLIC_URL");
         }
         return new ApiDocsAccess(enabled);
     }
@@ -34,11 +29,6 @@ record ApiDocsAccess(boolean enabled) {
             return true;
         }
         // Anything else would let springdoc read it differently from this switch: refuse, without echoing it.
-        throw new IllegalStateException("STARTER_API_DOCS_ENABLED must be true or false");
-    }
-
-    private static boolean httpLoopback(PublicOrigin origin) {
-        return "http".equalsIgnoreCase(origin.uri().getScheme())
-                && LOOPBACK.contains(origin.uri().getHost().toLowerCase(Locale.ROOT));
+        throw new IllegalStateException("APP_API_DOCS_ENABLED must be true or false");
     }
 }

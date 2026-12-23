@@ -38,7 +38,7 @@ import org.springframework.web.context.WebApplicationContext;
  */
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
-@SpringBootTest(properties = "STARTER_API_DOCS_ENABLED=true")
+@SpringBootTest(properties = "APP_API_DOCS_ENABLED=true")
 class ApiDocsEnabledIT {
     private static final String ORIGIN = "http://127.0.0.1:5173";
     private static final String[] OPEN_PATHS = {
@@ -49,7 +49,7 @@ class ApiDocsEnabledIT {
         "/api/docs/swagger-ui/swagger-initializer.js"
     };
 
-    @Value("${starter.name}")
+    @Value("${app.name}")
     private String applicationName;
 
     @Autowired
@@ -84,7 +84,7 @@ class ApiDocsEnabledIT {
         assertThat(json)
                 .doesNotContain("persona@example.com")
                 .doesNotContain("fictitious")
-                .doesNotContain("starter-test")
+                .doesNotContain("app-test")
                 .doesNotContainIgnoringCase("bearer")
                 .doesNotContainIgnoringCase("oauth2\"")
                 .doesNotContain("access_token")
@@ -93,12 +93,14 @@ class ApiDocsEnabledIT {
 
     @Test
     void neverRebuildsTheServerFromTheRequest() throws Exception {
-        // Documentation routes are outside PublicOriginFilter: a request for another host still gets the fixed origin.
+        // PublicOriginFilter covers every server route, documentation included: another host is refused outright.
         var otherHost = MockMvcBuilders.webAppContextSetup(context)
                 .apply(springSecurity())
                 .build();
-        String json = otherHost
+        otherHost
                 .perform(get("/api/docs/openapi").header("Host", "docs.example.invalid:8443"))
+                .andExpect(status().isBadRequest());
+        String json = mockMvc.perform(get("/api/docs/openapi").header("X-Forwarded-Host", "docs.example.invalid:8443"))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()

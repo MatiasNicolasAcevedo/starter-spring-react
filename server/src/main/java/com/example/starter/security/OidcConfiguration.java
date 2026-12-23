@@ -30,9 +30,13 @@ public class OidcConfiguration {
                 environment.getActiveProfiles().length == 0
                         ? environment.getDefaultProfiles()
                         : environment.getActiveProfiles()));
-        boolean local = profiles.contains("test") || profiles.contains("e2e");
+        boolean local = profiles.contains("test") || profiles.contains("local");
         if ((local && profiles.contains("google")) || (!local && !profiles.contains("google"))) {
-            throw new IllegalStateException("Choose google or test/e2e OIDC profiles exclusively");
+            throw new IllegalStateException("Choose google or test/local OIDC profiles exclusively");
+        }
+        if (profiles.contains("local") && (origin.secure() || !origin.loopback())) {
+            // The fictitious provider lets anyone sign in as anyone: it must never back a published origin.
+            throw new IllegalStateException("The local OIDC profile requires an HTTP loopback APP_PUBLIC_URL");
         }
         ClientRegistration.Builder registration = ClientRegistration.withRegistrationId("google")
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
@@ -42,10 +46,10 @@ public class OidcConfiguration {
                 .userNameAttributeName(IdTokenClaimNames.SUB)
                 .clientName("Google");
         if (local) {
-            String issuer = localIssuer(required(environment, "starter.oidc.local-issuer"));
+            String issuer = localIssuer(required(environment, "app.oidc.local-issuer"));
             registration
-                    .clientId(required(environment, "starter.oidc.local-client-id"))
-                    .clientSecret(required(environment, "starter.oidc.local-client-secret"))
+                    .clientId(required(environment, "app.oidc.local-client-id"))
+                    .clientSecret(required(environment, "app.oidc.local-client-secret"))
                     .issuerUri(issuer)
                     .authorizationUri(issuer + "/authorize")
                     .tokenUri(issuer + "/token")

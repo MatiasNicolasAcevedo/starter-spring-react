@@ -66,6 +66,10 @@ public class SecurityConfig {
                             .authenticated()
                             .requestMatchers(HttpMethod.DELETE, "/api/v1/reference-items/{id}")
                             .authenticated()
+                            // The compiled SPA (ADR 0004): reads outside the reserved server prefixes. No data lives
+                            // there.
+                            .requestMatchers(SpaRoutes.READS)
+                            .permitAll()
                             .anyRequest()
                             .denyAll();
                 })

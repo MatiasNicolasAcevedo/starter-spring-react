@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test;
 
 /** ADR 0003 opt-in validation: off by default, on only for an HTTP loopback origin, fixed failures without echo. */
 class ApiDocsAccessTest {
-    private static final String LOOPBACK_ONLY = "STARTER_API_DOCS_ENABLED requires an HTTP loopback APP_PUBLIC_URL";
-    private static final String TRUE_OR_FALSE = "STARTER_API_DOCS_ENABLED must be true or false";
+    private static final String LOOPBACK_ONLY = "APP_API_DOCS_ENABLED requires an HTTP loopback APP_PUBLIC_URL";
+    private static final String TRUE_OR_FALSE = "APP_API_DOCS_ENABLED must be true or false";
 
     @Test
     void isOffByDefaultAndWhenExplicitlyFalseEvenForHttpsOrigins() {

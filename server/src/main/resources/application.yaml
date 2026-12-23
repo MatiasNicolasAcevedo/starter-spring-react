@@ -1,5 +1,5 @@
-# Configuración común. Valores por entorno llegan por variables (ver .env.example y docs/SETUP.md);
-# el datasource lo aportan SPRING_DATASOURCE_* en Compose o @ServiceConnection en pruebas.
+# Configuración común. Los valores por entorno llegan por variables (.env.example y docs/DEPLOYMENT.md);
+# el datasource lo aportan SPRING_DATASOURCE_* o @ServiceConnection en las pruebas.
 spring:
   profiles:
     default: google
@@ -30,23 +30,23 @@ spring:
     problemdetails:
       enabled: true
 
-starter:
+app:
   name: "Starter"
   # Versión del artefacto Maven, filtrada en el build por spring-boot-starter-parent (delimitador @).
   version: "@project.version@"
   api-docs:
     # ADR 0003: OpenAPI/Swagger UI opt-in, solo con APP_PUBLIC_URL HTTP loopback (ApiDocsAccess valida al arrancar).
-    # Mapeo explícito: el binding relajado esperaría STARTER_APIDOCS_ENABLED.
-    enabled: ${STARTER_API_DOCS_ENABLED:false}
+    # Mapeo explícito: el binding relajado esperaría APP_APIDOCS_ENABLED.
+    enabled: ${APP_API_DOCS_ENABLED:false}
 
 # El mismo interruptor gobierna springdoc y el permiso GET de SecurityConfig; apagado no registra rutas.
 springdoc:
   api-docs:
-    enabled: ${starter.api-docs.enabled}
+    enabled: ${app.api-docs.enabled}
     path: /api/docs/openapi
   swagger-ui:
-    enabled: ${starter.api-docs.enabled}
-    # Raíz de la UI = /api/docs/ (recursos en /api/docs/swagger-ui/**): atraviesa los proxies existentes de /api/.
+    enabled: ${app.api-docs.enabled}
+    # Raíz de la UI = /api/docs/ (recursos en /api/docs/swagger-ui/**), dentro del prefijo reservado del servidor.
     path: /api/docs/swagger-ui.html
     supported-submit-methods: get
     persist-authorization: false
@@ -54,9 +54,15 @@ springdoc:
     disable-swagger-default-url: true
 
 server:
-  # No host publication in ordinary Compose; nginx/Vite remove incoming forwarding metadata.
-  # Direct loopback diagnostics MUST override this to none (compose.diagnostic.yml).
+  # Los PaaS (Render, Cloud Run, etc.) indican el puerto con PORT.
+  port: ${PORT:8080}
+  shutdown: graceful
+  # El proxy TLS del proveedor informa el esquema y host públicos; PublicOriginFilter exige que coincidan con
+  # APP_PUBLIC_URL, así que un X-Forwarded-* falsificado termina en 400 (ADR 0004).
   forward-headers-strategy: framework
+  compression:
+    enabled: true
+    mime-types: text/html,text/css,text/javascript,application/javascript,application/json,application/problem+json,image/svg+xml
   servlet:
     session:
       timeout: 30m

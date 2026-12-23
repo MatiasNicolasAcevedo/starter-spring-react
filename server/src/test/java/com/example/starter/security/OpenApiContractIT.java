@@ -26,11 +26,11 @@ import org.springframework.test.web.servlet.MockMvc;
  * AC-10: the OpenAPI document generated from the running code describes me/csrf/logout with cookie session and CSRF
  * header security, without credentials, while the documentation routes stay denied over HTTP. ADR 0003 switch off:
  * only springdoc's own generation flag is forced on to obtain the bean, so the denial proves the permission depends
- * exclusively on the Starter switch (the true default, without springdoc routes, is ApiDocsDisabledIT).
+ * exclusively on the application switch (the true default, without springdoc routes, is ApiDocsDisabledIT).
  */
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
-@SpringBootTest(properties = "springdoc.api-docs.enabled=true")
+@SpringBootTest(properties = {"springdoc.api-docs.enabled=true", "APP_PUBLIC_URL=http://localhost"})
 @AutoConfigureMockMvc
 class OpenApiContractIT {
     @Autowired
@@ -99,7 +99,7 @@ class OpenApiContractIT {
         assertThat(json)
                 .doesNotContain("persona@example.com")
                 .doesNotContain("fictitious")
-                .doesNotContain("starter-test")
+                .doesNotContain("app-test")
                 .doesNotContainIgnoringCase("bearer")
                 .doesNotContainIgnoringCase("oauth2\"")
                 .doesNotContain("access_token")

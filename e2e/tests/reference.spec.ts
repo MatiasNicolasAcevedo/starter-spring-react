@@ -1,25 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { writeFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { test, expect, control, readiness, layout, label, keyboardActivate } from './fixtures';
+import { test, expect, layout, keyboardActivate, login, origin } from './fixtures';
 
-test.describe.configure({ timeout: 90_000 });
 const path = '/api/v1/reference-items';
-
-async function interactiveLogin(page: Page, identity: string) {
-  await page.goto('/login');
-  await keyboardActivate(page, 'link', 'Continuar con Google');
-  await page.getByPlaceholder('Enter any user/subject').fill(`e2e-${identity}`);
-  await page.locator('textarea[name="claims"]').fill(JSON.stringify({ aud: ['starter-test'], name: label(identity), email: `${identity}@example.invalid`, email_verified: true }));
-  await page.getByRole('button', { name: 'Sign-in', exact: true }).click();
-  await expect(page).toHaveURL('http://localhost/');
-  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeEnabled();
-  const me = await page.request.get('/api/v1/auth/me');
-  expect(me.status()).toBe(200);
-  const user = await me.json();
-  expect(user.displayName).toBe(label(identity));
-  return user.id as string;
-}
 
 async function headers(page: Page) {
   expect((await page.request.get('/api/v1/auth/csrf')).status()).toBe(204);
@@ -28,10 +11,8 @@ async function headers(page: Page) {
   return { 'X-XSRF-TOKEN': csrf!.value };
 }
 
-test('private reference CRUD persists, paginates and rejects a simultaneous second OIDC identity', async ({ page, browser, identity }, testInfo) => {
-  await control('reference-login');
-  await readiness(page);
-  const a = await interactiveLogin(page, identity);
+test('private reference CRUD persists, paginates and rejects a simultaneous second OIDC identity', async ({ page, browser, identity }) => {
+  const a = await login(page, identity);
   await page.getByRole('link', { name: 'Referencia', exact: true }).click();
   await expect(page.getByText('No tenés elementos en esta página.')).toBeVisible();
   const create = page.getByRole('button', { name: 'Crear elemento', exact: true });
@@ -62,10 +43,10 @@ test('private reference CRUD persists, paginates and rejects a simultaneous seco
   const beforeDenials = await (await page.request.get(`${path}/${item.id}`)).json();
   expect((await page.request.post(path, { data: { title: 'Sin CSRF', description: '' } })).status()).toBe(403);
 
-  const second = await browser.newContext({ baseURL: 'http://localhost', viewport: page.viewportSize()! });
+  const second = await browser.newContext({ baseURL: origin, viewport: page.viewportSize()! });
   try {
     const bPage = await second.newPage();
-    const b = await interactiveLogin(bPage, randomUUID());
+    const b = await login(bPage, randomUUID());
     expect(b).not.toBe(a);
     expect((await (await page.request.get('/api/v1/auth/me')).json()).id).toBe(a);
     await bPage.getByRole('link', { name: 'Referencia', exact: true }).click();
@@ -97,12 +78,8 @@ test('private reference CRUD persists, paginates and rejects a simultaneous seco
     expect((await page.request.get(`${path}/${item.id}`)).status()).toBe(404);
     expect((await (await bPage.request.get(path)).json()).totalElements).toBe(1);
     await layout(page);
-    // Only this known fictitious SPA screen enters the existing audited screenshot export.
-    expect(page.url()).toBe('http://localhost/reference');
-    await page.screenshot({ path: testInfo.outputPath('safe-failure.png') });
-    await writeFile(testInfo.outputPath('safe-screenshot.json'), JSON.stringify({ safe: true }));
     await page.getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
-    await expect(page).toHaveURL('http://localhost/login');
+    await expect(page).toHaveURL(`${origin}/login`);
     expect((await page.request.get(path)).status()).toBe(401);
     expect((await bPage.request.get(path)).status()).toBe(200);
   } finally { await second.close(); }

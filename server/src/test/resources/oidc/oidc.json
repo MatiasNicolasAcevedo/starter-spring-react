@@ -10,7 +10,7 @@
           "match": "*",
           "claims": {
             "sub": "oidc-it-fictitious-person",
-            "aud": ["starter-test"],
+            "aud": ["app-test"],
             "name": "Persona Demo",
             "email": "persona@example.com",
             "email_verified": true

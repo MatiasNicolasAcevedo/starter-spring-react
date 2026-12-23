@@ -1,13 +1,12 @@
 import type { Locator, Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, origin } from './fixtures';
 
-// ADR 0003 smoke: Swagger UI enabled only by docker-compose.e2e.yml, through the public origin of the isolated stack.
-// Desktop 1280 only (selected in playwright.config.ts). Real backend: no route interception or fabricated responses.
+// ADR 0003: Swagger UI es opt-in en origen loopback; compose.yaml la enciende en local. Backend real, sin intercepciones.
 test('Swagger UI loads the served document and runs only real same-origin GET calls', async ({ page }) => {
   const foreign: string[] = [];
   page.on('request', request => {
-    const origin = new URL(request.url()).origin;
-    if (origin !== 'http://localhost') foreign.push(origin);
+    const target = new URL(request.url()).origin;
+    if (target !== origin) foreign.push(target);
   });
   const config = page.waitForResponse(response => new URL(response.url()).pathname === '/api/docs/openapi/swagger-config');
   const served = page.waitForResponse(response => new URL(response.url()).pathname === '/api/docs/openapi');
@@ -15,7 +14,7 @@ test('Swagger UI loads the served document and runs only real same-origin GET ca
   const index = await page.goto('/api/docs/swagger-ui.html');
   expect(index?.status()).toBe(200);
   expect(index?.headers()['content-type']).toContain('text/html');
-  await expect(page).toHaveURL('http://localhost/api/docs/swagger-ui/index.html');
+  await expect(page).toHaveURL(`${origin}/api/docs/swagger-ui/index.html`);
   const configuration = await config;
   expect(configuration.status()).toBe(200);
   expect(configuration.headers()['content-type']).toContain('application/json');
@@ -30,19 +29,16 @@ test('Swagger UI loads the served document and runs only real same-origin GET ca
   const document = await served;
   expect(document.status()).toBe(200);
   expect(document.headers()['content-type']).toContain('application/json');
-  expect((await document.json()).servers).toEqual([{ url: 'http://localhost' }]);
-  await expect(page.locator('.servers select option')).toHaveText(['http://localhost']);
+  expect((await document.json()).servers).toEqual([{ url: origin }]);
+  await expect(page.locator('.servers select option')).toHaveText([origin]);
 
   const real = await (await page.request.get('/api/v1/system/info')).json();
-  expect(real.name).toBe('Starter');
   const system = operation(page, 'get', '/api/v1/system/info');
   const info = await execute(page, system, '/api/v1/system/info');
   expect(info.status()).toBe(200);
   expect(await info.json()).toEqual(real);
   await expect(system.locator('.live-responses-table tbody .response-col_status')).toHaveText('200');
-  // Directed red assay changes only this expected UI result, never the server response.
-  await expect(system.locator('.live-responses-table tbody .highlight-code')).toContainText(
-    process.env.E2E_ASSERT_FAILURE === 'swagger' ? 'INDUCED_WRONG_SWAGGER_DATA' : `"version": "${real.version}"`);
+  await expect(system.locator('.live-responses-table tbody .highlight-code')).toContainText(`"version": "${real.version}"`);
 
   const me = operation(page, 'get', '/api/v1/auth/me');
   const anonymous = await execute(page, me, '/api/v1/auth/me');

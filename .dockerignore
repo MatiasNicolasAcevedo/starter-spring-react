@@ -1,11 +1,12 @@
-.git
-plantilla
-.env
-**/.env
+# Contexto mínimo de la imagen: solo client/ y server/, sin dependencias ni resultados locales.
+*
+!client
+!server
 **/node_modules
-**/target
 **/dist
 **/coverage
-**/artifacts
-**/playwright-report
-**/test-results
+**/target
+**/.env*
+**/*.md
+**/*.log
+server/src/test
