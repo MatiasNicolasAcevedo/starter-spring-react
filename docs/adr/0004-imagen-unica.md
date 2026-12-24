@@ -8,7 +8,7 @@ La plantilla tenía dos contenedores, `client` con nginx y `server`, y seis arch
 ## Decisión
 - El `Dockerfile` de la raíz compila React y lo mete en el jar. Spring Boot sirve los archivos estáticos y la API desde un puerto.
 - `SpaRoutes` reserva los prefijos del servidor, que siguen denegados por defecto. Cualquier otra ruta sin extensión devuelve `index.html`.
-- Los archivos con hash de `/assets/` se guardan un año en el navegador; `index.html` se revalida siempre.
+- Los archivos con hash de `/assets/` se guardan un año en el navegador; `index.html` se entrega entero en cada visita, sin validar por fecha: Maven fija la misma en todos los jar y el navegador se quedaría con la versión anterior.
 - El jar se extrae por capas y el build genera un archivo CDS para acelerar el arranque, según la [guía de Spring Boot](https://docs.spring.io/spring-boot/reference/packaging/container-images/dockerfiles.html).
 - La misma imagen se usa en `docker compose up`, en los E2E y publicada.
 

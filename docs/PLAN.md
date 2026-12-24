@@ -5,7 +5,7 @@
 **Merge:** un agente puede hacer squash con la CI verde y, si el cambio tiene riesgo, con una revisión de contexto nuevo aprobada.
 
 ## Ahora
-- [ ] Revisar y mergear la simplificación de la plantilla: imagen única, CI con pruebas reales y harness liviano.
+Nada en curso.
 
 ## Después
 - [ ] Pasar a Java 25 LTS y reemplazar CDS por la caché AOT. Medir el arranque antes y después.

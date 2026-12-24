@@ -29,6 +29,8 @@ class SpaConfiguration implements WebMvcConfigurer {
                         CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable());
         registry.addResourceHandler("/**")
                 .addResourceLocations(STATIC)
+                // Maven stamps every jar with the same date: a 304 would keep the previous release's index.html.
+                .setUseLastModified(false)
                 .setCacheControl(CacheControl.noCache())
                 .resourceChain(true)
                 .addResolver(new BrowserRouteResolver());
