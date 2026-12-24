@@ -14,7 +14,10 @@ final class HeaderOnlySpaCsrfTokenRequestHandler implements CsrfTokenRequestHand
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response, Supplier<CsrfToken> token) {
         attributes.handle(request, response, token);
-        token.get();
+        // Hashed assets are publicly cacheable: a shared cache must never store somebody's token cookie.
+        if (!SpaRoutes.ASSETS.matches(request)) {
+            token.get();
+        }
     }
 
     @Override

@@ -3,7 +3,7 @@
 Java 21, Spring Boot 4, Maven Wrapper, PostgreSQL 18 y Flyway. Con JDK 21 y Docker abierto, desde `server/`:
 
 - `./mvnw spotless:apply` formatea. `./mvnw test` corre unitarias y slices en segundos.
-- `./mvnw verify -Dit.test=ReferenceItemIT -Djacoco.skip=true` corre una sola integración. `./mvnw verify` corre todo.
+- `./mvnw verify "-Dit.test=ReferenceItemIT" "-Djacoco.skip=true"` corre una sola integración. `./mvnw verify` corre todo.
 
 ## Estructura
 

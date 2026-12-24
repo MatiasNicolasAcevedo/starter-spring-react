@@ -14,7 +14,7 @@ Las aplicaciones son chicas, las mantiene una sola persona y tienen que mostrar 
 - Versiones fijas. Se actualizan en un cambio propio.
 
 ## Alternativas
-- **Java 25:** es LTS y habilita la caché AOT, que mejoraría el arranque respecto de CDS. Es la próxima actualización recomendada; no se mezcló con el cambio de empaquetado.
+- **Java 25 con caché AOT:** se midió el 2026-12-24 con la imagen final, 512 MB y media CPU. Tarda 10,3 segundos en quedar lista contra 9,5 de Java 21 con CDS, y con las opciones por defecto la caché no carga con ese heap y la aplicación no arranca. Por ahora no aporta. Java 21 sigue siendo LTS; conviene volver a medir cuando se actualice Spring Boot.
 - **H2 en pruebas:** más rápido, pero no prueba constraints, índices ni SQL propios de PostgreSQL.
 - **Microservicios:** agregan operación sin resolver un problema de este tamaño.
 

@@ -1,19 +1,37 @@
 # Publicar
 
-La aplicación es una imagen que escucha en `PORT` y necesita un PostgreSQL 18. Sirve cualquier hosting que construya un Dockerfile. La cuenta, el gasto, el dominio y las credenciales los maneja la persona dueña.
+La aplicación es una imagen que escucha en `PORT` y necesita un PostgreSQL 18. Sirve cualquier hosting que construya un Dockerfile con BuildKit. La cuenta, el gasto, el dominio y las credenciales los maneja la persona dueña.
 
 ## Variables
 
 | Variable | Valor |
 |---|---|
-| `APP_PUBLIC_URL` | URL pública HTTPS, sin barra final. Ejemplo: `https://mi-app.onrender.com` |
+| `APP_PUBLIC_URL` | URL pública HTTPS, sin barra final. Ejemplo: `https://mi-app.fly.dev` |
 | `SPRING_DATASOURCE_URL` | `jdbc:postgresql://<host-interno>:5432/<base>`. Los proveedores suelen dar `postgresql://usuario:clave@…`, que no sirve tal cual |
 | `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD` | Las de esa base |
 | `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` | Del cliente OAuth, con `<APP_PUBLIC_URL>/login/oauth2/code/google` como URI de redirección |
 
 El perfil `google` ya es el predeterminado y `PORT` lo define el hosting. La sonda de salud es `/actuator/health/readiness`.
 
-## Camino corto: Render
+## Fly.io con base en Neon
+Se duerme sin visitas y se despierta sola. [`fly.toml`](../fly.toml) ya trae la configuración.
+
+1. Crear en [Neon](https://neon.com) un proyecto con PostgreSQL 18. Usar la conexión directa, no la que dice `-pooler`.
+2. Crear el cliente OAuth de Google con la URI de redirección de la tabla.
+3. Instalar [flyctl](https://fly.io/docs/flyctl/install/), y desde la raíz:
+
+   ```bash
+   fly auth login
+   fly apps create mi-app
+   fly secrets set SPRING_DATASOURCE_URL="jdbc:postgresql://HOST/BASE?sslmode=require" SPRING_DATASOURCE_USERNAME="USUARIO" SPRING_DATASOURCE_PASSWORD="CLAVE" GOOGLE_CLIENT_ID="ID" GOOGLE_CLIENT_SECRET="SECRETO"
+   ```
+
+4. Publicar, ahora y en cada versión: `fly deploy --ha=false`. Crea una sola máquina, que hace falta porque las sesiones viven en memoria.
+5. Comprobar lo mismo que en Render, paso 5.
+
+Fly pide tarjeta y no tiene tope de gasto: conviene activar un aviso de facturación y revisar los [precios vigentes](https://fly.io/docs/pricing/) antes.
+
+## Render
 1. Crear el PostgreSQL 18 y copiar su host interno.
 2. Crear un Web Service desde el repositorio, tipo Docker, en la misma región.
 3. Cargar **todas** las variables antes del primer despliegue. Sin las de base de datos, la aplicación no arranca.

@@ -6,11 +6,11 @@ server:
   port: ${PORT:8081}
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:55432/app
+    url: jdbc:postgresql://localhost:${DB_PORT:15432}/app
     username: app
     password: app-dev-only
 app:
   oidc:
-    local-issuer: http://localhost:8090/default
+    local-issuer: http://localhost:${OIDC_PORT:8090}/default
     local-client-id: local-app
     local-client-secret: local-only

@@ -20,25 +20,23 @@ main(async () => {
     POSTGRES_PASSWORD: 'app-e2e-only', GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '',
     E2E_ORIGIN: `http://localhost:${app}`, E2E_ISSUER: `http://localhost:${oidc}/default`,
   };
-  const down = () => run('docker', ['compose', 'down', '--volumes', '--timeout', '5'], { env, quiet: true });
-  let stopping = false;
-  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, async () => {
-    if (stopping) return;
-    stopping = true;
-    if (!keep) await down();
-    process.exit(130);
-  });
+  // Una sola limpieza, aunque la pidan a la vez una interrupción y el final normal.
+  let cleaning;
+  const clean = () => (cleaning ??= keep
+    ? Promise.resolve()
+    : run('docker', ['compose', 'down', '--volumes', '--timeout', '5'], { env, quiet: true, detached: true }));
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => clean().then(() => process.exit(130)));
   await installDependencies('e2e');
   // No hace nada si el navegador de esta versión ya está instalado.
   if (!process.env.CHROMIUM_PATH) await mustRun('npx', ['playwright', 'install', 'chromium'], { cwd: join(ROOT, 'e2e') });
   try {
-    // En CI la imagen ya viene construida con caché; localmente Compose la construye.
+    // E2E_SKIP_BUILD usa una imagen app-e2e-app ya construida, para repetir sin esperar el build.
     const build = process.env.E2E_SKIP_BUILD ? ['--no-build'] : ['--build'];
     await mustRun('docker', ['compose', 'up', '--detach', ...build, '--wait', '--wait-timeout', '180'], { env });
     const { code } = await run('npx', ['playwright', 'test', ...args.filter(arg => arg !== '--keep')], { cwd: join(ROOT, 'e2e'), env });
     if (code !== 0) await run('docker', ['compose', 'logs', '--no-color', '--tail', '80', 'app'], { env });
     return code;
   } finally {
-    if (!keep && !stopping) await down();
+    await clean();
   }
 });

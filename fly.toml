@@ -1,0 +1,33 @@
+# Publicación en Fly.io con el Dockerfile de la raíz. Pasos y secretos: docs/DEPLOYMENT.md.
+# Los nombres de Fly son globales: si está tomado, cambiarlo acá y en APP_PUBLIC_URL.
+app = "mi-app"
+# São Paulo. Conviene crear la base en la misma ciudad.
+primary_region = "gru"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  APP_PUBLIC_URL = "https://mi-app.fly.dev"
+  # Pocas visitas y una base gratuita: pocas conexiones, y ninguna abierta sin uso para que la base pueda dormirse.
+  SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE = "4"
+  SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE = "0"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Sin visitas se suspende; la visita siguiente la despierta.
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/actuator/health/readiness"
+    grace_period = "60s"
+    interval = "30s"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

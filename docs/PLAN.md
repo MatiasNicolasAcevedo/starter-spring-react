@@ -8,8 +8,8 @@
 Nada en curso.
 
 ## Después
-- [ ] Pasar a Java 25 LTS y reemplazar CDS por la caché AOT. Medir el arranque antes y después.
 - [ ] Publicar una aplicación creada desde la plantilla y corregir lo que falte en [DEPLOYMENT](DEPLOYMENT.md).
 
 ## Ideas sin compromiso
+- Volver a medir Java 25 con la próxima versión de Spring Boot. El resultado de hoy está en el [ADR 0001](adr/0001-base-tecnica.md).
 - Dividir el bundle de React por ruta cuando una aplicación crezca; hoy pesa 214 kB comprimido.

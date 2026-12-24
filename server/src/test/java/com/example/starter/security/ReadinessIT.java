@@ -107,13 +107,19 @@ class ReadinessIT {
                 .getCookie("XSRF-TOKEN");
         assertThat(csrf).isNotNull();
         for (HttpMethod method : new HttpMethod[] {
-            HttpMethod.HEAD, HttpMethod.OPTIONS, HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE
+            HttpMethod.OPTIONS, HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE
         }) {
             mockMvc.perform(request(method, "/actuator/health/readiness")
                             .cookie(csrf)
                             .header("X-XSRF-TOKEN", csrf.getValue()))
                     .andExpect(status().isUnauthorized());
         }
+    }
+
+    @Test
+    void uptimeMonitorsCanProbeWithHead() throws Exception {
+        mockMvc.perform(request(HttpMethod.HEAD, "/actuator/health/readiness")).andExpect(status().isOk());
+        mockMvc.perform(request(HttpMethod.HEAD, "/actuator/env")).andExpect(status().isUnauthorized());
     }
 
     private void assertUp() throws Exception {

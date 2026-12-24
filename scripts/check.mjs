@@ -2,7 +2,7 @@
 //   npm run check                  documentos + las capas tocadas
 //   npm run check -- all           todo
 //   npm run check -- server        una capa: server | client | docs
-//   npm run check -- server -Dit.test=ReferenceItemIT -Djacoco.skip=true   opciones extra para Maven
+//   npm run check -- server "-Dit.test=ReferenceItemIT" "-Djacoco.skip=true"   opciones extra para Maven
 import { join } from 'node:path';
 import { ROOT, capture, installDependencies, main, run } from './lib.mjs';
 
@@ -41,7 +41,8 @@ main(async () => {
   const codes = await Promise.all(selected.map(async layer => {
     const started = Date.now();
     const { code, output } = await suites[layer](layer === 'server' ? extra : []);
-    if (code !== 0) console.error(output);
+    // El final alcanza: Maven, Vitest y ESLint resumen ahí lo que falló.
+    if (code !== 0) console.error(output.trimEnd().split('\n').slice(-60).join('\n'));
     console.log(`${code === 0 ? 'ok   ' : 'FALLÓ'} ${layer} (${Math.round((Date.now() - started) / 1000)} s)`);
     return code;
   }));

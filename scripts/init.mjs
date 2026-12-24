@@ -42,13 +42,14 @@ main(async () => {
   const group = app.package.slice(0, app.package.lastIndexOf('.'));
   const text = value => join(ROOT, value);
   for (const file of capture('git', ['ls-files']).split('\n')) {
-    if (!/\.(java|xml|ya?ml|json|properties|md)$/.test(file) || file.startsWith('scripts/')) continue;
+    if (!/\.(java|xml|ya?ml|json|properties|md|toml)$/.test(file) || file.startsWith('scripts/')) continue;
     const before = readFileSync(text(file), 'utf8');
     let after = before
       .replaceAll(TEMPLATE_PACKAGE, app.package)
       .replaceAll('com/example/starter', packagePath)
       .replace('<groupId>com.example</groupId>', `<groupId>${group}</groupId>`)
       .replace(/\bstarter-(server|client)\b/g, `${app.slug}-$1`)
+      .replace(/\bmi-app\b/g, app.slug)
       .replace('<name>Starter Server</name>', `<name>${app.name} Server</name>`)
       .replace(/^(\s*"?name"?: )"Starter"/m, `$1"${app.name}"`);
     if (file.endsWith('.java')) after = sortImports(after);

@@ -8,6 +8,5 @@ export function useReadiness() {
     staleTime: 0,
     retry: false,
     refetchInterval: 5000,
-    refetchIntervalInBackground: true,
   })
 }
