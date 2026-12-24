@@ -7,7 +7,7 @@ package com.example.starter.security;
 record ApiDocsAccess(boolean enabled) {
     static final String PROPERTY = "app.api-docs.enabled";
 
-    /** Exact springdoc routes the UI needs (confirmed over HTTP in base heredada); opened for GET only. */
+    /** Exact springdoc routes the UI needs; opened for GET only. */
     static final String[] PATHS = {
         "/api/docs/openapi", "/api/docs/openapi/swagger-config", "/api/docs/swagger-ui.html", "/api/docs/swagger-ui/**"
     };

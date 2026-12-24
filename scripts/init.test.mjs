@@ -29,7 +29,7 @@ test('init renombra toda la copia una sola vez y nunca sobre la plantilla', t =>
   const result = init();
   assert.equal(result.status, 0, result.stderr);
   git(copy, 'add', '--all');
-  const leftovers = spawnSync('git', ['grep', '-nE', 'com[./]example|starter-(server|client)|"Starter"|Starter Server'], { cwd: copy, encoding: 'utf8' });
+  const leftovers = spawnSync('git', ['grep', '-nE', 'com[./]example|starter-(server|client)|mi-app|"Starter"|Starter Server'], { cwd: copy, encoding: 'utf8' });
   assert.equal(leftovers.stdout, '');
   assert.ok(existsSync(join(copy, 'server/src/main/java/org/demo/agenda/ServerApplication.java')));
   assert.match(readFileSync(join(copy, 'LICENSE'), 'utf8'), /Equipo Demo/);

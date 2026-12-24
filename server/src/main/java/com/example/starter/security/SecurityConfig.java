@@ -1,5 +1,6 @@
 package com.example.starter.security;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -38,6 +39,8 @@ public class SecurityConfig {
         csrfCookies.setCookieCustomizer(cookie -> cookie.sameSite("Lax").secure(origin.secure()));
         http.addFilterBefore(new PublicOriginFilter(origin), CsrfFilter.class)
                 .authorizeHttpRequests(auth -> {
+                    // Without this the container's own error page is denied and every 500 looks like a 401 or 403.
+                    auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
                     if (apiDocs.enabled()) {
                         // ADR 0003 opt-in: anonymous GET of the exact documentation routes; nothing else changes.
                         auth.requestMatchers(HttpMethod.GET, ApiDocsAccess.PATHS)
@@ -48,6 +51,9 @@ public class SecurityConfig {
                                     "/actuator/health",
                                     "/actuator/health/liveness",
                                     "/actuator/health/readiness")
+                            .permitAll()
+                            // Uptime monitors often probe with HEAD.
+                            .requestMatchers(HttpMethod.HEAD, "/actuator/health/readiness")
                             .permitAll()
                             .requestMatchers(
                                     HttpMethod.GET,

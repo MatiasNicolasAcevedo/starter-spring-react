@@ -64,7 +64,8 @@ class SpaConfigurationTest {
     void hashedAssetsAreImmutableAndMissingFilesAreNotIndex() throws Exception {
         mockMvc.perform(get("/assets/app-abc123.js"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Cache-Control", "max-age=31536000, public, immutable"));
+                .andExpect(header().string("Cache-Control", "max-age=31536000, public, immutable"))
+                .andExpect(header().doesNotExist("Set-Cookie"));
         mockMvc.perform(get("/assets/missing.js")).andExpect(status().isNotFound());
         mockMvc.perform(get("/missing.png")).andExpect(status().isNotFound());
     }

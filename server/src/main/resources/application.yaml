@@ -7,14 +7,15 @@ spring:
     name: starter-server
   datasource:
     hikari:
-      # Bound health acquisition/validation and driver I/O inside the 30 s UI outage window.
-      connection-timeout: 2000
+      # Una caída de la base se nota en segundos, con margen para que despierte una base que se duerme sin uso.
+      connection-timeout: 4000
       validation-timeout: 1000
       data-source-properties:
-        connectTimeout: 2
-        socketTimeout: 2
+        connectTimeout: 4
+        # Tope por consulta, en segundos. Las migraciones no lo tienen: usan su propia conexión (MigrationDataSource).
+        socketTimeout: 4
   autoconfigure:
-    # Sin usuarios en memoria ni contraseña generada en logs: la identidad llega solo por OIDC (base heredada).
+    # Sin usuarios en memoria ni contraseña generada en logs: la identidad llega solo por OIDC.
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   jpa:
     open-in-view: false

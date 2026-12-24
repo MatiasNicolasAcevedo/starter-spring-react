@@ -10,7 +10,7 @@ import org.testcontainers.utility.DockerImageName;
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
 
-    /** Misma imagen fijada que docker-compose.yml (servicio db); docs-check verifica que coincidan. */
+    /** Misma imagen fijada que compose.yaml (servicio db); docs-check verifica que coincidan. */
     public static final String POSTGRES_IMAGE = "postgres:18.6";
 
     @Bean

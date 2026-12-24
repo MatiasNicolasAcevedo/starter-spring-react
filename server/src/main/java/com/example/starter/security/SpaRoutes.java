@@ -16,6 +16,8 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 final class SpaRoutes {
     static final RequestMatcher ACTUATOR = PathPatternRequestMatcher.pathPattern("/actuator/**");
 
+    static final RequestMatcher ASSETS = PathPatternRequestMatcher.pathPattern("/assets/**");
+
     static final RequestMatcher RESERVED = new OrRequestMatcher(Stream.of(
                     "/api/**",
                     "/oauth2/**",

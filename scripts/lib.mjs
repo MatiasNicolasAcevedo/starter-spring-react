@@ -8,12 +8,12 @@ export const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const windows = process.platform === 'win32';
 
 /** Resuelve al código de salida; con `quiet`, junta la salida y la devuelve en `output`. */
-export function run(command, args, { cwd = ROOT, env = {}, quiet = false } = {}) {
+export function run(command, args, { cwd = ROOT, env = {}, quiet = false, detached = false } = {}) {
   return new Promise(done => {
     // npm, npx y mvnw son archivos .cmd en Windows: solo arrancan con shell y ahí los espacios se protegen a mano.
     const shell = windows && /^(npm|npx|mvnw\.cmd)$/.test(command);
     const safe = shell ? args.map(arg => (/[\s|&<>^"]/.test(arg) ? `"${arg.replaceAll('"', '')}"` : arg)) : args;
-    const child = spawn(command, safe, { cwd, env: { ...process.env, ...env }, shell, stdio: quiet ? 'pipe' : 'inherit' });
+    const child = spawn(command, safe, { cwd, env: { ...process.env, ...env }, shell, detached, stdio: quiet ? 'pipe' : 'inherit' });
     let output = '';
     child.stdout?.on('data', chunk => { output += chunk; });
     child.stderr?.on('data', chunk => { output += chunk; });
@@ -42,8 +42,9 @@ export async function installDependencies(directory) {
 }
 
 export function main(action) {
-  action().then(code => process.exit(code ?? 0), error => {
+  // exitCode y no exit(): deja terminar de escribir la salida cuando va a un archivo o a otro proceso.
+  action().then(code => { process.exitCode = code ?? 0; }, error => {
     console.error(error.message);
-    process.exit(1);
+    process.exitCode = 1;
   });
 }
