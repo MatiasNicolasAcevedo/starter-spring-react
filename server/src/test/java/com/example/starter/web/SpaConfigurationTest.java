@@ -51,6 +51,15 @@ class SpaConfigurationTest {
                 .andExpect(header().string("Cache-Control", "no-cache"));
     }
 
+    /** Every jar carries the same file dates, so a date check would keep the previous release's page in the browser. */
+    @Test
+    void indexIsNeverRevalidatedByDate() throws Exception {
+        mockMvc.perform(get("/reference").header("If-Modified-Since", "Fri, 01 Jan 2100 00:00:00 GMT"))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("Last-Modified"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("spa-de-prueba")));
+    }
+
     @Test
     void hashedAssetsAreImmutableAndMissingFilesAreNotIndex() throws Exception {
         mockMvc.perform(get("/assets/app-abc123.js"))
